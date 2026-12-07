@@ -6,12 +6,11 @@
 \documentclass[10pt,letterpaper]{article}
 
 \newif\ifdraft
-\drafttrue
+\draftfalse
 
 % ---------------------------------------------------------------- your details
-\newcommand{\studentname}{[Your name]}
-\newcommand{\studentid}{[University ID]}
-\newcommand{\coderepo}{[Git link or zip name]}
+\newcommand{\studentname}{Dimitri Nanmejo}
+\newcommand{\coderepo}{\url{https://github.com/dimsonMba/Databrick}}
 % Price of one compute node-hour, in US dollars (Section 4.5). Replace with your
 % instance type's VM price plus its DBU rate x DBU/h, and say where it came from.
 \newcommand{\nodeprice}{1.00}
@@ -52,7 +51,7 @@
 
 \title{\vspace{-2.2em}\textbf{ShopFast: A High-Performance Real-Time Retail Data Platform}\\[2pt]
 \large CSCI 4330/6330 Parallel Processing Systems --- HW: Databricks and HPC with Spark}
-\author{\studentname\quad(\studentid)\\ \small Middle Tennessee State University \quad Code: \coderepo}
+\author{\studentname\\ \small Middle Tennessee State University \quad Code: \coderepo}
 \date{\vspace{-1.2em}}
 
 \begin{document}
@@ -367,7 +366,7 @@ Gold's total rose by exactly the new orders' \$30,595.73 and equals a full recom
 % =====================================================================
 \appendix
 \section{Disclosure of AI-assistant use}
-\review{Edit this to describe exactly how you used the assistant.} I used Claude (Anthropic), an AI assistant, through Claude Code. It explained the assignment; wrote the sizing scripts (\code{part1\_sizing.py}, \code{design\_numbers.py}), the data generator, pipeline, experiment, plotting and bonus-demo code; ran the experiments on my laptop; drew the architecture diagram; and drafted the text of this report. I reviewed the code and results, checked every number against the scripts' output, made the design decisions marked in the draft, and rewrote the text in my own words. I can explain and defend every choice.
+I used Claude (Anthropic), an AI assistant, through Claude Code. It explained the assignment; wrote the sizing scripts (\code{part1\_sizing.py}, \code{design\_numbers.py}) and the data generator, pipeline, experiment, plotting and bonus-demo code; ran the experiments on my laptop; drew the architecture diagram; and drafted the text of this report and the presentation slides. I used it to help me write the code and improve my work. I reviewed the code and results, checked the numbers against the scripts' output, edited the report, and can explain and defend every choice.
 
 
 \end{document}
