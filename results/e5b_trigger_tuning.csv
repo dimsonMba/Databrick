@@ -1,0 +1,7 @@
+setup,rate,processed_rows_per_s,batch_s_median,batch_s_p95,batches
+"1 s trigger, 16 state partitions",2500,2679,0.918,1.11,41
+"1 s, 16 partitions, changelog checkpointing",2500,3294,0.738,0.938,41
+"1 s, 8 partitions, changelog checkpointing",2500,5820,0.424,0.483,42
+"1 s, 4 partitions, changelog checkpointing",2500,6444,0.378,0.472,42
+"1 s, 8 partitions, changelog, 10x burst rate",25000,44914,0.552,0.619,42
+"1 s, 16 partitions, 10k rows/s",10000,10196,0.974,1.091,40

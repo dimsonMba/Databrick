@@ -1,0 +1,19 @@
+# Generated data (recreate with part5/generate_data.py, see README)
+data/
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoints/
+
+# Local tooling
+.venv/
+.tmp/
+__pycache__/
+*.pyc
+.DS_Store
+
+# LaTeX build leftovers
+*.aux
+*.log
+*.out
+*.toc

@@ -1,0 +1,170 @@
+{
+  "checks": {
+    "j4_inserted_only_new_orders": true,
+    "target_window_revenue_up_by_exactly_149.99": true,
+    "target_window_sales_up_by_1": true,
+    "gold_revenue_up_by_exactly_new_orders": true,
+    "gold_sales_up_by_new_orders": true,
+    "only_touched_windows_changed": true,
+    "gold_equals_full_recompute": true,
+    "j5_rerun_changes_nothing": true,
+    "redelivery_adds_no_rows": true,
+    "redelivery_touches_no_window": true,
+    "very_late_restates_exactly_one_window": true,
+    "other_windows_stay_final": true,
+    "gold_equals_full_recompute_after_restatement": true,
+    "time_travel_shows_old_value": true
+  },
+  "all_pass": true,
+  "late_batch": {
+    "rows": 252,
+    "new_orders": 201,
+    "new_revenue": "30595.73"
+  },
+  "windows_touched": 200,
+  "gold_windows": 27971,
+  "target_window": {
+    "before": {
+      "sales": 7,
+      "revenue": "543.30",
+      "items": 65,
+      "status": "provisional"
+    },
+    "after": {
+      "sales": 8,
+      "revenue": "693.29",
+      "items": 68,
+      "status": "provisional"
+    }
+  },
+  "gold_total_revenue": {
+    "before": "14755668.98",
+    "after": "14786264.71"
+  },
+  "statuses_after_restatement": {
+    "final": 27970,
+    "restated": 1
+  },
+  "restated_window": {
+    "store_id": 7,
+    "window_start": "2026-12-24 21:30",
+    "sales": 11,
+    "revenue": "943.35",
+    "items": 88,
+    "status": "restated"
+  },
+  "gold_history": [
+    {
+      "version": 0,
+      "operation": "WRITE",
+      "metrics": {
+        "numOutputRows": "27971",
+        "numOutputBytes": "266174",
+        "numFiles": "2"
+      }
+    },
+    {
+      "version": 1,
+      "operation": "MERGE",
+      "metrics": {
+        "numOutputRows": "27971",
+        "numTargetBytesAdded": "195882",
+        "numTargetRowsInserted": "0",
+        "numTargetRowsMatchedDeleted": "0",
+        "numTargetFilesAdded": "1",
+        "materializeSourceTimeMs": "524",
+        "numTargetFilesRemoved": "2",
+        "numTargetRowsMatchedUpdated": "200",
+        "executionTimeMs": "1455",
+        "numTargetDeletionVectorsUpdated": "0",
+        "numTargetRowsCopied": "27771",
+        "rewriteTimeMs": "568",
+        "numTargetRowsUpdated": "200",
+        "numTargetDeletionVectorsRemoved": "0",
+        "numTargetRowsDeleted": "0",
+        "scanTimeMs": "361",
+        "numSourceRows": "200",
+        "numTargetDeletionVectorsAdded": "0",
+        "numTargetChangeFilesAdded": "1",
+        "numTargetRowsNotMatchedBySourceUpdated": "0",
+        "numTargetRowsNotMatchedBySourceDeleted": "0",
+        "numTargetBytesRemoved": "266174"
+      }
+    },
+    {
+      "version": 2,
+      "operation": "MERGE",
+      "metrics": {
+        "numOutputRows": "27971",
+        "numTargetBytesAdded": "195882",
+        "numTargetRowsInserted": "0",
+        "numTargetRowsMatchedDeleted": "0",
+        "numTargetFilesAdded": "1",
+        "materializeSourceTimeMs": "459",
+        "numTargetFilesRemoved": "1",
+        "numTargetRowsMatchedUpdated": "0",
+        "executionTimeMs": "1083",
+        "numTargetDeletionVectorsUpdated": "0",
+        "numTargetRowsCopied": "27971",
+        "rewriteTimeMs": "372",
+        "numTargetRowsUpdated": "0",
+        "numTargetDeletionVectorsRemoved": "0",
+        "numTargetRowsDeleted": "0",
+        "scanTimeMs": "250",
+        "numSourceRows": "200",
+        "numTargetDeletionVectorsAdded": "0",
+        "numTargetChangeFilesAdded": "0",
+        "numTargetRowsNotMatchedBySourceUpdated": "0",
+        "numTargetRowsNotMatchedBySourceDeleted": "0",
+        "numTargetBytesRemoved": "195882"
+      }
+    },
+    {
+      "version": 3,
+      "operation": "UPDATE",
+      "metrics": {
+        "numDeletionVectorsUpdated": "0",
+        "numAddedFiles": "1",
+        "executionTimeMs": "568",
+        "numDeletionVectorsRemoved": "0",
+        "numUpdatedRows": "27971",
+        "numRemovedFiles": "1",
+        "rewriteTimeMs": "278",
+        "numRemovedBytes": "499658",
+        "scanTimeMs": "289",
+        "numCopiedRows": "0",
+        "numDeletionVectorsAdded": "0",
+        "numAddedChangeFiles": "1",
+        "numAddedBytes": "195176"
+      }
+    },
+    {
+      "version": 4,
+      "operation": "MERGE",
+      "metrics": {
+        "numOutputRows": "27971",
+        "numTargetBytesAdded": "195150",
+        "numTargetRowsInserted": "0",
+        "numTargetRowsMatchedDeleted": "0",
+        "numTargetFilesAdded": "1",
+        "materializeSourceTimeMs": "489",
+        "numTargetFilesRemoved": "1",
+        "numTargetRowsMatchedUpdated": "1",
+        "executionTimeMs": "1312",
+        "numTargetDeletionVectorsUpdated": "0",
+        "numTargetRowsCopied": "27970",
+        "rewriteTimeMs": "340",
+        "numTargetRowsUpdated": "1",
+        "numTargetDeletionVectorsRemoved": "0",
+        "numTargetRowsDeleted": "0",
+        "scanTimeMs": "481",
+        "numSourceRows": "1",
+        "numTargetDeletionVectorsAdded": "0",
+        "numTargetChangeFilesAdded": "1",
+        "numTargetRowsNotMatchedBySourceUpdated": "0",
+        "numTargetRowsNotMatchedBySourceDeleted": "0",
+        "numTargetBytesRemoved": "195176"
+      }
+    }
+  ]
+}

@@ -1,0 +1,866 @@
+[
+  {
+    "cores": 8,
+    "shuffle_partitions": 16,
+    "runtime_s": 19.655,
+    "runs_s": [
+      19.655,
+      17.776,
+      20.303
+    ],
+    "silver_s": 18.626,
+    "gold_s": 0.797,
+    "total_tasks": 95,
+    "task_ms_sum": 140768,
+    "stages": [
+      {
+        "stage_id": 42,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 2,
+        "task_ms_max": 2,
+        "task_ms_sum": 2
+      },
+      {
+        "stage_id": 43,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 44,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 6306,
+        "task_ms_max": 6662,
+        "task_ms_sum": 56523
+      },
+      {
+        "stage_id": 45,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 39,
+        "task_ms_max": 45,
+        "task_ms_sum": 201
+      },
+      {
+        "stage_id": 47,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 16,
+        "shuffle_read_mb": 1003.84,
+        "task_ms_median": 3017,
+        "task_ms_max": 3107,
+        "task_ms_sum": 41520
+      },
+      {
+        "stage_id": 49,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 16,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 2506,
+        "task_ms_max": 2885,
+        "task_ms_sum": 36891
+      },
+      {
+        "stage_id": 51,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 16,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 63,
+        "task_ms_max": 150,
+        "task_ms_sum": 1303
+      },
+      {
+        "stage_id": 52,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 0,
+        "task_ms_max": 0,
+        "task_ms_sum": 0
+      },
+      {
+        "stage_id": 53,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 459,
+        "task_ms_max": 477,
+        "task_ms_sum": 3685
+      },
+      {
+        "stage_id": 55,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 16,
+        "shuffle_read_mb": 6.09,
+        "task_ms_median": 39,
+        "task_ms_max": 63,
+        "task_ms_sum": 642
+      }
+    ],
+    "mean_task_ms": 1481.8,
+    "overhead_ms_per_extra_task": ""
+  },
+  {
+    "cores": 8,
+    "shuffle_partitions": 32,
+    "runtime_s": 18.294,
+    "runs_s": [
+      26.752,
+      18.294,
+      18.021
+    ],
+    "silver_s": 17.356,
+    "gold_s": 0.938,
+    "total_tasks": 159,
+    "task_ms_sum": 125763,
+    "stages": [
+      {
+        "stage_id": 42,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 3,
+        "task_ms_max": 3,
+        "task_ms_sum": 3
+      },
+      {
+        "stage_id": 43,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 2,
+        "task_ms_max": 2,
+        "task_ms_sum": 2
+      },
+      {
+        "stage_id": 44,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 5588,
+        "task_ms_max": 5711,
+        "task_ms_sum": 48162
+      },
+      {
+        "stage_id": 45,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 15,
+        "task_ms_max": 24,
+        "task_ms_sum": 110
+      },
+      {
+        "stage_id": 47,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 32,
+        "shuffle_read_mb": 1017.82,
+        "task_ms_median": 1291,
+        "task_ms_max": 1433,
+        "task_ms_sum": 38209
+      },
+      {
+        "stage_id": 49,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 32,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1013,
+        "task_ms_max": 1207,
+        "task_ms_sum": 32726
+      },
+      {
+        "stage_id": 51,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 32,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 33,
+        "task_ms_max": 78,
+        "task_ms_sum": 1172
+      },
+      {
+        "stage_id": 52,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 53,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 549,
+        "task_ms_max": 580,
+        "task_ms_sum": 4420
+      },
+      {
+        "stage_id": 55,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 32,
+        "shuffle_read_mb": 6.37,
+        "task_ms_median": 29,
+        "task_ms_max": 40,
+        "task_ms_sum": 958
+      }
+    ],
+    "mean_task_ms": 791.0,
+    "overhead_ms_per_extra_task": 0.0
+  },
+  {
+    "cores": 8,
+    "shuffle_partitions": 64,
+    "runtime_s": 20.805,
+    "runs_s": [
+      20.832,
+      20.288,
+      20.805
+    ],
+    "silver_s": 19.29,
+    "gold_s": 1.446,
+    "total_tasks": 289,
+    "task_ms_sum": 140588,
+    "stages": [
+      {
+        "stage_id": 42,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 3,
+        "task_ms_max": 3,
+        "task_ms_sum": 3
+      },
+      {
+        "stage_id": 43,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 44,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 6478,
+        "task_ms_max": 6623,
+        "task_ms_sum": 55846
+      },
+      {
+        "stage_id": 45,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 27,
+        "task_ms_max": 46,
+        "task_ms_sum": 173
+      },
+      {
+        "stage_id": 47,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 64,
+        "shuffle_read_mb": 1033.22,
+        "task_ms_median": 622,
+        "task_ms_max": 843,
+        "task_ms_sum": 39991
+      },
+      {
+        "stage_id": 49,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 64,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 541,
+        "task_ms_max": 833,
+        "task_ms_sum": 36674
+      },
+      {
+        "stage_id": 51,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 64,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 19,
+        "task_ms_max": 52,
+        "task_ms_sum": 1291
+      },
+      {
+        "stage_id": 52,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 53,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 10,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 559,
+        "task_ms_max": 567,
+        "task_ms_sum": 4920
+      },
+      {
+        "stage_id": 55,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 64,
+        "shuffle_read_mb": 8.43,
+        "task_ms_median": 26,
+        "task_ms_max": 34,
+        "task_ms_sum": 1688
+      }
+    ],
+    "mean_task_ms": 486.5,
+    "overhead_ms_per_extra_task": 12.94
+  },
+  {
+    "cores": 8,
+    "shuffle_partitions": 128,
+    "runtime_s": 22.421,
+    "runs_s": [
+      23.062,
+      22.288,
+      22.421
+    ],
+    "silver_s": 20.484,
+    "gold_s": 1.992,
+    "total_tasks": 547,
+    "task_ms_sum": 150463,
+    "stages": [
+      {
+        "stage_id": 42,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 2,
+        "task_ms_max": 2,
+        "task_ms_sum": 2
+      },
+      {
+        "stage_id": 43,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 0,
+        "task_ms_max": 0,
+        "task_ms_sum": 0
+      },
+      {
+        "stage_id": 44,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 6571,
+        "task_ms_max": 6667,
+        "task_ms_sum": 56155
+      },
+      {
+        "stage_id": 45,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 22,
+        "task_ms_max": 30,
+        "task_ms_sum": 147
+      },
+      {
+        "stage_id": 47,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 128,
+        "shuffle_read_mb": 1048.86,
+        "task_ms_median": 345,
+        "task_ms_max": 457,
+        "task_ms_sum": 43206
+      },
+      {
+        "stage_id": 49,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 128,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 307,
+        "task_ms_max": 456,
+        "task_ms_sum": 40438
+      },
+      {
+        "stage_id": 51,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 128,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 10,
+        "task_ms_max": 46,
+        "task_ms_sum": 1324
+      },
+      {
+        "stage_id": 52,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 53,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 515,
+        "task_ms_max": 534,
+        "task_ms_sum": 5534
+      },
+      {
+        "stage_id": 55,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 128,
+        "shuffle_read_mb": 10.27,
+        "task_ms_median": 28,
+        "task_ms_max": 43,
+        "task_ms_sum": 3656
+      }
+    ],
+    "mean_task_ms": 275.1,
+    "overhead_ms_per_extra_task": 9.13
+  },
+  {
+    "cores": 8,
+    "shuffle_partitions": 200,
+    "runtime_s": 23.727,
+    "runs_s": [
+      25.496,
+      23.727,
+      23.67
+    ],
+    "silver_s": 21.261,
+    "gold_s": 2.466,
+    "total_tasks": 837,
+    "task_ms_sum": 155984,
+    "stages": [
+      {
+        "stage_id": 42,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 43,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 0,
+        "task_ms_max": 0,
+        "task_ms_sum": 0
+      },
+      {
+        "stage_id": 44,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 6134,
+        "task_ms_max": 6156,
+        "task_ms_sum": 52098
+      },
+      {
+        "stage_id": 45,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 10,
+        "task_ms_max": 29,
+        "task_ms_sum": 77
+      },
+      {
+        "stage_id": 47,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 200,
+        "shuffle_read_mb": 1058.7,
+        "task_ms_median": 236,
+        "task_ms_max": 333,
+        "task_ms_sum": 45727
+      },
+      {
+        "stage_id": 49,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 200,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 223,
+        "task_ms_max": 284,
+        "task_ms_sum": 44882
+      },
+      {
+        "stage_id": 51,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 200,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 7,
+        "task_ms_max": 34,
+        "task_ms_sum": 1366
+      },
+      {
+        "stage_id": 52,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 53,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 14,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 484,
+        "task_ms_max": 513,
+        "task_ms_sum": 6440
+      },
+      {
+        "stage_id": 55,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 200,
+        "shuffle_read_mb": 12.78,
+        "task_ms_median": 26,
+        "task_ms_max": 43,
+        "task_ms_sum": 5392
+      }
+    ],
+    "mean_task_ms": 186.4,
+    "overhead_ms_per_extra_task": 7.32
+  },
+  {
+    "cores": 8,
+    "shuffle_partitions": 500,
+    "runtime_s": 30.781,
+    "runs_s": [
+      30.582,
+      32.764,
+      30.781
+    ],
+    "silver_s": 26.464,
+    "gold_s": 4.428,
+    "total_tasks": 2046,
+    "task_ms_sum": 190639,
+    "stages": [
+      {
+        "stage_id": 42,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 2,
+        "task_ms_max": 2,
+        "task_ms_sum": 2
+      },
+      {
+        "stage_id": 43,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 44,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 5226,
+        "task_ms_max": 5409,
+        "task_ms_sum": 46362
+      },
+      {
+        "stage_id": 45,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 17,
+        "task_ms_max": 43,
+        "task_ms_sum": 185
+      },
+      {
+        "stage_id": 47,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 500,
+        "shuffle_read_mb": 1078.63,
+        "task_ms_median": 106,
+        "task_ms_max": 226,
+        "task_ms_sum": 56338
+      },
+      {
+        "stage_id": 49,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 500,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 125,
+        "task_ms_max": 215,
+        "task_ms_sum": 65477
+      },
+      {
+        "stage_id": 51,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 500,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 4,
+        "task_ms_max": 30,
+        "task_ms_sum": 1899
+      },
+      {
+        "stage_id": 52,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 53,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 23,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 286,
+        "task_ms_max": 300,
+        "task_ms_sum": 6493
+      },
+      {
+        "stage_id": 55,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 500,
+        "shuffle_read_mb": 23.91,
+        "task_ms_median": 27,
+        "task_ms_max": 42,
+        "task_ms_sum": 13881
+      }
+    ],
+    "mean_task_ms": 93.2,
+    "overhead_ms_per_extra_task": 6.4
+  },
+  {
+    "cores": 8,
+    "shuffle_partitions": 1000,
+    "runtime_s": 38.371,
+    "runs_s": [
+      38.371,
+      38.281,
+      39.141
+    ],
+    "silver_s": 30.187,
+    "gold_s": 8.095,
+    "total_tasks": 4062,
+    "task_ms_sum": 223869,
+    "stages": [
+      {
+        "stage_id": 42,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 43,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 44,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 6656,
+        "task_ms_max": 6844,
+        "task_ms_sum": 58084
+      },
+      {
+        "stage_id": 45,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 58,
+        "task_ms_max": 72,
+        "task_ms_sum": 347
+      },
+      {
+        "stage_id": 47,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1000,
+        "shuffle_read_mb": 1093.14,
+        "task_ms_median": 53,
+        "task_ms_max": 110,
+        "task_ms_sum": 54288
+      },
+      {
+        "stage_id": 49,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 1000,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 69,
+        "task_ms_max": 146,
+        "task_ms_sum": 72148
+      },
+      {
+        "stage_id": 51,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 1000,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 2,
+        "task_ms_max": 28,
+        "task_ms_sum": 1936
+      },
+      {
+        "stage_id": 52,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 53,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 39,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 210,
+        "task_ms_max": 297,
+        "task_ms_sum": 8611
+      },
+      {
+        "stage_id": 55,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 1000,
+        "shuffle_read_mb": 46.24,
+        "task_ms_median": 27,
+        "task_ms_max": 44,
+        "task_ms_sum": 28452
+      }
+    ],
+    "mean_task_ms": 55.1,
+    "overhead_ms_per_extra_task": 5.06
+  },
+  {
+    "cores": 8,
+    "shuffle_partitions": 2000,
+    "runtime_s": 55.551,
+    "runs_s": [
+      55.814,
+      55.112,
+      55.551
+    ],
+    "silver_s": 39.456,
+    "gold_s": 15.891,
+    "total_tasks": 8092,
+    "task_ms_sum": 276333,
+    "stages": [
+      {
+        "stage_id": 42,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 43,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 44,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 5260,
+        "task_ms_max": 5363,
+        "task_ms_sum": 46176
+      },
+      {
+        "stage_id": 45,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 13,
+        "task_ms_max": 17,
+        "task_ms_sum": 98
+      },
+      {
+        "stage_id": 47,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 2000,
+        "shuffle_read_mb": 1106.71,
+        "task_ms_median": 29,
+        "task_ms_max": 79,
+        "task_ms_sum": 60158
+      },
+      {
+        "stage_id": 49,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 2000,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 45,
+        "task_ms_max": 89,
+        "task_ms_sum": 92402
+      },
+      {
+        "stage_id": 51,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 2000,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 25,
+        "task_ms_sum": 2165
+      },
+      {
+        "stage_id": 52,
+        "name": "parquet at NativeMethodAccessorImpl.java:0",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 1,
+        "task_ms_max": 1,
+        "task_ms_sum": 1
+      },
+      {
+        "stage_id": 53,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 69,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 184,
+        "task_ms_max": 240,
+        "task_ms_sum": 12910
+      },
+      {
+        "stage_id": 55,
+        "name": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "num_tasks": 2000,
+        "shuffle_read_mb": 95.24,
+        "task_ms_median": 30,
+        "task_ms_max": 54,
+        "task_ms_sum": 62421
+      }
+    ],
+    "mean_task_ms": 34.1,
+    "overhead_ms_per_extra_task": 4.66
+  }
+]

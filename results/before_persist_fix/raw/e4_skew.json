@@ -1,0 +1,191 @@
+[
+  {
+    "mode": "baseline",
+    "cores": 8,
+    "runtime_s": 5.338690333010163,
+    "runs_s": [
+      4.585200541012455,
+      5.338690333010163,
+      7.477995249995729
+    ],
+    "rows": 10200571,
+    "revenue": "714212070.04",
+    "join_stage": {
+      "stage_id": 16,
+      "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+      "num_tasks": 64,
+      "shuffle_read_mb": 696.78,
+      "task_ms_median": 112,
+      "task_ms_max": 300,
+      "task_ms_sum": 7649
+    },
+    "stages": [
+      {
+        "stage_id": 14,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 28,
+        "task_ms_max": 32,
+        "task_ms_sum": 226
+      },
+      {
+        "stage_id": 15,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 5297,
+        "task_ms_max": 5619,
+        "task_ms_sum": 45728
+      },
+      {
+        "stage_id": 16,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 64,
+        "shuffle_read_mb": 696.78,
+        "task_ms_median": 112,
+        "task_ms_max": 300,
+        "task_ms_sum": 7649
+      },
+      {
+        "stage_id": 17,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.01,
+        "task_ms_median": 4,
+        "task_ms_max": 4,
+        "task_ms_sum": 4
+      }
+    ],
+    "join_tasks": 64,
+    "task_ms_max": 300,
+    "task_ms_median": 112,
+    "max_over_median": 2.68
+  },
+  {
+    "mode": "aqe",
+    "cores": 8,
+    "runtime_s": 4.212282042019069,
+    "runs_s": [
+      4.322463374992367,
+      4.212282042019069,
+      4.190049625001848
+    ],
+    "rows": 10200571,
+    "revenue": "714212070.04",
+    "join_stage": {
+      "stage_id": 33,
+      "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+      "num_tasks": 68,
+      "shuffle_read_mb": 696.78,
+      "task_ms_median": 150,
+      "task_ms_max": 310,
+      "task_ms_sum": 9963
+    },
+    "stages": [
+      {
+        "stage_id": 29,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 36,
+        "task_ms_max": 39,
+        "task_ms_sum": 284
+      },
+      {
+        "stage_id": 30,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 2225,
+        "task_ms_max": 2268,
+        "task_ms_sum": 18765
+      },
+      {
+        "stage_id": 33,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 68,
+        "shuffle_read_mb": 696.78,
+        "task_ms_median": 150,
+        "task_ms_max": 310,
+        "task_ms_sum": 9963
+      },
+      {
+        "stage_id": 37,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.01,
+        "task_ms_median": 6,
+        "task_ms_max": 6,
+        "task_ms_sum": 6
+      }
+    ],
+    "join_tasks": 68,
+    "task_ms_max": 310,
+    "task_ms_median": 150,
+    "max_over_median": 2.07
+  },
+  {
+    "mode": "salting",
+    "cores": 8,
+    "runtime_s": 4.769219999987399,
+    "runs_s": [
+      4.769219999987399,
+      4.741173666989198,
+      5.005502833984792
+    ],
+    "rows": 10200571,
+    "revenue": "714212070.04",
+    "join_stage": {
+      "stage_id": 16,
+      "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+      "num_tasks": 64,
+      "shuffle_read_mb": 749.4,
+      "task_ms_median": 191,
+      "task_ms_max": 270,
+      "task_ms_sum": 12174
+    },
+    "stages": [
+      {
+        "stage_id": 14,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 12,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 2272,
+        "task_ms_max": 2319,
+        "task_ms_sum": 19734
+      },
+      {
+        "stage_id": 15,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 8,
+        "shuffle_read_mb": 0.0,
+        "task_ms_median": 37,
+        "task_ms_max": 43,
+        "task_ms_sum": 260
+      },
+      {
+        "stage_id": 16,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 64,
+        "shuffle_read_mb": 749.4,
+        "task_ms_median": 191,
+        "task_ms_max": 270,
+        "task_ms_sum": 12174
+      },
+      {
+        "stage_id": 17,
+        "name": "first at /Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Pr",
+        "num_tasks": 1,
+        "shuffle_read_mb": 0.01,
+        "task_ms_median": 6,
+        "task_ms_max": 6,
+        "task_ms_sum": 6
+      }
+    ],
+    "join_tasks": 64,
+    "task_ms_max": 270,
+    "task_ms_median": 191,
+    "max_over_median": 1.41
+  }
+]

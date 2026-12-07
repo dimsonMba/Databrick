@@ -1,0 +1,50 @@
+1. Build the lake: 200k POS sales + 5,000 on-time vendor orders
+  Gold v0: store 42, 12:00-12:15               sales   7  revenue    543.30  items   65  provisional
+
+2. Late vendor batch (2 h late): 200 new + 1 store-42 order x2 + 50 re-sent
+  batch rows 252, new orders 201, new revenue 30595.73
+
+3. J4: insert-only MERGE into silver_vendor_sales
+  silver_vendor_sales: 5000 -> 5201 rows (+201)
+
+4. J5: change feed -> touched windows -> recompute -> MERGE into Gold
+  Gold v0 (before): store 42, 12:00-12:15      sales   7  revenue    543.30  items   65  provisional
+  Gold v1 (after):  store 42, 12:00-12:15      sales   8  revenue    693.29  items   68  provisional
+  windows touched 200; windows changed 200 (of 27971)
+  Gold total revenue 14755668.98 -> 14786264.71 (+30595.73); expected +30595.73
+
+5a. Crash before J5 saved its checkpoint: run J5 again from the old version
+  Gold v1 -> v2: changed windows (0, 0)
+5b. Vendor re-sends the whole late batch
+  silver_vendor_sales still 5201 rows; windows touched 0
+
+6. Daily close at 2026-12-25 02:00, then a record 24 h late
+  statuses after the restatement: {'final': 27970, 'restated': 1}
+  restated: store 7 2026-12-24 21:30 revenue 943.35
+
+7. Audit: Delta time travel still shows every earlier answer
+  VERSION AS OF 0: store 42, 12:00-12:15       sales   7  revenue    543.30  items   65  provisional
+  VERSION AS OF 1: store 42, 12:00-12:15       sales   8  revenue    693.29  items   68  provisional
+  VERSION AS OF 3: store 42, 12:00-12:15       sales   8  revenue    693.29  items   68  final
+  v0 WRITE   updated     -  inserted  27971
+  v1 MERGE   updated   200  inserted      0
+  v2 MERGE   updated     0  inserted      0
+  v3 UPDATE  updated 27971  inserted      -
+  v4 MERGE   updated     1  inserted      0
+
+Checks:
+  PASS  j4_inserted_only_new_orders
+  PASS  target_window_revenue_up_by_exactly_149.99
+  PASS  target_window_sales_up_by_1
+  PASS  gold_revenue_up_by_exactly_new_orders
+  PASS  gold_sales_up_by_new_orders
+  PASS  only_touched_windows_changed
+  PASS  gold_equals_full_recompute
+  PASS  j5_rerun_changes_nothing
+  PASS  redelivery_adds_no_rows
+  PASS  redelivery_touches_no_window
+  PASS  very_late_restates_exactly_one_window
+  PASS  other_windows_stay_final
+  PASS  gold_equals_full_recompute_after_restatement
+  PASS  time_travel_shows_old_value
+ALL PASS

@@ -1,0 +1,69 @@
+{
+  "hardware": {
+    "cpu": "Apple M4",
+    "logical_cores": 10,
+    "performance_cores": "4",
+    "efficiency_cores": "6",
+    "memory_gb": 16.0,
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.14",
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "spark": "4.0.1"
+  },
+  "dataset": {
+    "total_rows": 10200571,
+    "unique_events": 10000000,
+    "hot_store_rows": 393496,
+    "late_rows": 102390,
+    "duplicate_rows": 200571,
+    "duplicate_pct": 2.006,
+    "late_pct": 1.004,
+    "hot_vs_avg_store": 20.02,
+    "rows_requested": 10000000,
+    "hot_factor": 20.0,
+    "seed": 42,
+    "path": "/Volumes/Mac_ssd/Document/MTSU/fall2026/Parallel_Processing/LAB/Databrick/data/bronze_10m",
+    "generate_seconds": 9.42
+  },
+  "quick": false,
+  "config": {
+    "rows": 10000000,
+    "weak_rows_per_core": 2500000,
+    "reps": 3,
+    "cores": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "e3_parts": [
+      16,
+      32,
+      64,
+      128,
+      200,
+      500,
+      1000,
+      2000
+    ],
+    "e5_rates": [
+      2000,
+      10000,
+      50000,
+      100000,
+      200000,
+      400000,
+      800000,
+      1600000
+    ],
+    "e5_cores": [
+      1,
+      8
+    ],
+    "e5_seconds": 45
+  },
+  "e1_e2_shuffle_partitions": 64,
+  "e4_shuffle_partitions": 64,
+  "driver_memory": "6g",
+  "stream_trigger_s": 5
+}

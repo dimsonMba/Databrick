@@ -1,0 +1,98 @@
+// ShopFast architecture (print layout: short labels, large fonts; details are in the report's tables).
+// Render:
+//   dot -Tpdf report/architecture.dot -o report/architecture.pdf
+//   dot -Tpng -Gdpi=160 report/architecture.dot -o report/architecture.png
+// Edge labels: throughput at the 10x burst / latency budget for that hop.
+// [P] marks a partitioning point.
+digraph shopfast {
+  rankdir=TB;
+  newrank=true;
+  nodesep=0.12; ranksep=0.25;
+  fontname="Helvetica"; fontsize=16;
+  node [fontname="Helvetica", fontsize=16, shape=box, style="rounded,filled",
+        fillcolor="white", color="#555555", penwidth=1.1, margin="0.08,0.04"];
+  edge [fontname="Helvetica", fontsize=14.5, color="#555555", arrowsize=0.7];
+
+  subgraph cluster_src {
+    label="Sources"; style="rounded,filled"; fillcolor="#F3F3F3"; color="#CCCCCC";
+    pos    [label="POS\n500 x 12 registers"];
+    card   [label="Card\nprocessor"];
+    sensor [label="Traffic\nsensors"];
+    wf     [label="Workforce"];
+    vendor [label="Vendor feed\n<= 2 h late"];
+    ref    [label="Reference\ndata"];
+  }
+
+  subgraph cluster_kafka {
+    label="Kafka: 3 brokers, RF=3, acks=all, idempotent, 7 days";
+    style="rounded,filled"; fillcolor="#E8F0FB"; color="#8AA9D6";
+    t_pos    [label="pos.sales\n24 [P]", shape=cylinder];
+    t_card   [label="card.auth\n24 [P]", shape=cylinder];
+    t_sensor [label="traffic\n8 [P]", shape=cylinder];
+    t_wf     [label="workforce\n3", shape=cylinder];
+    t_vendor [label="vendor\n8 [P]", shape=cylinder];
+    t_ref    [label="ref.cdc\ncompacted", shape=cylinder];
+  }
+
+  pos    -> t_pos    [label="1,000/s\n3.9 MB/s\n0.2 s"];
+  card   -> t_card   [label="1,000/s\n1 MB/s\n0.1 s"];
+  sensor -> t_sensor [label="200/s"];
+  wf     -> t_wf     [label="12/s"];
+  vendor -> t_vendor [label="100/s"];
+  ref    -> t_ref    [label="few/min"];
+
+  subgraph cluster_fast {
+    label="Hot paths"; labelloc="b"; style="rounded,filled"; fillcolor="#FDF1E6"; color="#E0A36B";
+    j3 [label="J3 Fraud scorer\nper event, key card [P]"];
+    t_alert [label="fraud.alerts", shape=cylinder];
+    fraudapp [label="Fraud ops", fillcolor="#FFF7D6"];
+    j2 [label="J2 Live aggregator\nSpark, 1 s trigger\nwatermark 10 min\n8 state partitions [P]"];
+    serve [label="Serving DB\n(store, window)", shape=cylinder];
+    dash  [label="Store\ndashboards", fillcolor="#FFF7D6"];
+  }
+
+  t_card -> j3     [label="1,000/s\n0.05 s"];
+  j3 -> t_alert    [label="0.1 s"];
+  t_alert -> fraudapp [label="p99 0.4 s", color="#C0504D", fontcolor="#C0504D", penwidth=1.6];
+  t_pos -> j2      [label="1,000/s\nwait 0.95 s"];
+  t_sensor -> j2  [label="200/s"];
+  t_wf -> j2      [label="12/s"];
+  j2 -> serve      [label="batch 0.48 s\n+ upsert 0.3 s"];
+  serve -> dash    [label="poll 0.95 s\n+ query 0.2 s\np95 3.1 s", color="#C0504D", fontcolor="#C0504D", penwidth=1.6];
+
+  subgraph cluster_lake {
+    label="Delta Lake + Unity Catalog"; labelloc="b"; style="rounded,filled"; fillcolor="#EAF5EA"; color="#8CC08C";
+    j1     [label="J1 Bronze ingest\n10 s"];
+    bronze [label="Bronze\nraw strings", shape=cylinder, fillcolor="#D9B38C"];
+    j4     [label="J4 Silver builder, 1 min\nMERGE on event_id"];
+    silver [label="Silver\ncluster (date, store) [P]", shape=cylinder, fillcolor="#D9D9D9"];
+    quar   [label="Quarantine", shape=cylinder, fillcolor="#F4CCCC"];
+    j5     [label="J5 Reconciler, 5 min\nrecompute touched windows"];
+    gold   [label="Gold: provisional / final\ncluster (store, window) [P]", shape=cylinder, fillcolor="#F2D98C"];
+  }
+
+  t_pos -> j1    [label="2,312/s\n5.1 MB/s"];
+  t_card -> j1   [style=dashed];
+  t_sensor -> j1 [style=dashed];
+  t_wf -> j1     [style=dashed];
+  t_vendor -> j1 [style=dashed];
+  t_ref -> j1    [style=dashed];
+  j1 -> bronze   [label="<= 10 s"];
+  bronze -> j4   [label="2,312/s"];
+  j4 -> silver   [label="8,000 items/s\n<= 1 min"];
+  j4 -> quar     [label="invalid"];
+  silver -> j5   [label="change feed"];
+  j5 -> gold     [label="late data\n<= 7 min", color="#C0504D", fontcolor="#C0504D", penwidth=1.6];
+  j2 -> gold     [label="provisional", style=dashed];
+
+  bi      [label="BI: 90 days\n<= 3 s", fillcolor="#FFF7D6"];
+  finance [label="Finance\nexact totals", fillcolor="#FFF7D6"];
+  gold -> bi      [label="2.5 M rows"];
+  gold -> finance [label="daily close"];
+
+  { rank=same; t_pos; t_card; t_sensor; t_wf; t_vendor; t_ref; }
+  { rank=same; j2; j3; j1; bronze; }
+  { rank=same; serve; t_alert; j4; silver; quar; }
+  silver -> quar [style=invis];
+  { rank=same; dash; fraudapp; j5; gold; }
+}

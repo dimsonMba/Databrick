@@ -1,0 +1,373 @@
+% ShopFast real-time retail platform: CSCI 4330/6330 HW report
+% Build:  tectonic report/report.tex      (writes report/report.pdf)
+%
+% DRAFT MODE: text in blue marks a choice or value you must check or decide.
+% When you are done, change \drafttrue to \draftfalse and every marker turns black.
+\documentclass[10pt,letterpaper]{article}
+
+\newif\ifdraft
+\drafttrue
+
+% ---------------------------------------------------------------- your details
+\newcommand{\studentname}{[Your name]}
+\newcommand{\studentid}{[University ID]}
+\newcommand{\coderepo}{[Git link or zip name]}
+% Price of one compute node-hour, in US dollars (Section 4.5). Replace with your
+% instance type's VM price plus its DBU rate x DBU/h, and say where it came from.
+\newcommand{\nodeprice}{1.00}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=0.75in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xfp}
+\usepackage{siunitx}
+\sisetup{group-separator={,}, group-minimum-digits=4}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/figures/}{./}}
+\setlist{nosep, leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small, labelfont=bf, skip=4pt}
+\renewcommand{\arraystretch}{1.12}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\review}[1]{\ifdraft\textcolor{blue}{#1}\else#1\fi}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\money}[1]{\$\num{\fpeval{round(#1,0)}}}
+
+\title{\vspace{-2.2em}\textbf{ShopFast: A High-Performance Real-Time Retail Data Platform}\\[2pt]
+\large CSCI 4330/6330 Parallel Processing Systems --- HW: Databricks and HPC with Spark}
+\author{\studentname\quad(\studentid)\\ \small Middle Tennessee State University \quad Code: \coderepo}
+\date{\vspace{-1.2em}}
+
+\begin{document}
+\maketitle
+\ifdraft\begin{center}\small\textcolor{blue}{DRAFT: blue text marks a choice or value to check. Set \texttt{\textbackslash draftfalse} at the top of report.tex when done.}\end{center}\fi
+
+\noindent\textbf{Summary.} The workload is small in bytes (5.1~MB/s at the holiday burst) but hard in latency, exactness and skew. Two always-on hot paths read Kafka directly: a Spark Structured Streaming \emph{live aggregator} for dashboards and an \emph{event-at-a-time fraud scorer}. A Delta Lake medallion lakehouse (Bronze~$\rightarrow$~Silver~$\rightarrow$~Gold) is the exact system of record, and a \emph{reconciler} MERGEs late data into Gold. Dashboards show a fast \emph{provisional} number and finance gets an exact \emph{final} one; both are labelled. Every target is met by a component sized from the numbers below; Table~\ref{tab:targets} gives the evidence.
+
+\begin{table}[htbp]\centering\small
+\caption{Targets and how the design meets them.}\label{tab:targets}
+\begin{tabularx}{\textwidth}{@{}l l l Y@{}}\toprule
+Target & Requirement & Design gives & Evidence \\\midrule
+Store dashboards & p95 $\le$ 5 s & 3.1 s & latency budget (\S2.4); batch p95 0.48 s measured \\
+Fraud alerts & p99 $\le$ 1 s & 0.40 s & event-at-a-time budget (\S2.2) \\
+Late vendor data & $\le$ 15 min after arrival & $\approx$ 7 min & J1+J4+J5 schedule (\S2.4); bonus demo \\
+Correctness & daily totals exact & exact to the cent & DECIMAL money; Gold = Silver checks (\S5); demo \\
+Recovery & $\le$ 5 min, no loss/dup. & $<$ 5 min & failure traces (\S3.4); 5-min backlog drains in 16 s (\S4.1) \\
+BI queries & 90 days $\le$ 3 s & 2.5 M Gold rows & clustered Gold table (\S2.4, \S4.4) \\\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Parallelism analysis}
+
+\subsection{Sizing}
+500 stores $\times$ 12 registers $\times$ 60 sales/h $\div$ 3600 s $=$ \textbf{100 sales/s at peak}, \textbf{1,000/s at the 10$\times$ burst}. Table~\ref{tab:sizing} sizes every source (\code{part1\_sizing.py}). Storage per year assumes peak rate for all 14 open hours (an upper bound) plus 30 burst days; \emph{TB/yr} is raw JSON, the last column is two years after $\approx$5$\times$ Parquet/Delta compression.
+
+\begin{table}[htbp]\centering\small
+\caption{Event rates, bandwidth and storage per source.}\label{tab:sizing}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Source & Peak ev/s & Burst ev/s & Peak MB/s & Burst MB/s & Raw TB/yr & 2-yr TB (compr.) \\\midrule
+POS sales (4 KB, 8 line items) & 100 & 1,000 & 0.39 & 3.91 & 7.94 & 3.18 \\
+Card swipes (1 KB) & 100 & 1,000 & 0.10 & 0.98 & 1.98 & 0.79 \\
+Traffic sensors (256 B) & 200 & 200 & 0.05 & 0.05 & 0.86 & 0.34 \\
+Workforce (512 B) & 11.6 & 11.6 & 0.01 & 0.01 & 0.10 & 0.04 \\
+Vendor feed (2 KB) & 10 & 100 & 0.02 & 0.20 & 0.40 & 0.16 \\\midrule
+\textbf{Total} & \textbf{422} & \textbf{2,312} & \textbf{0.56} & \textbf{5.13} & \textbf{11.3} & \textbf{4.51} \\\bottomrule
+\end{tabular}
+\end{table}
+
+Sensors do not burst (they read every 10 s regardless of shoppers). Exploding sales into line items gives 8,000 rows/s at burst. The insight: \textbf{volume is not the problem}; latency, exactness and skew are.
+
+\subsection{Parallel work per stage}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}\toprule
+Stage & Independent unit of work & Communication \\\midrule
+Ingest & one Kafka partition & none \\
+Deduplicate & one \code{event\_id} & \textbf{shuffle} by \code{event\_id}: all copies must meet on one task (stateful) \\
+Enrich & one event & none if the store/product tables are \emph{broadcast} \\
+Aggregate & one (\code{store\_id}, 15-min window) & \textbf{shuffle} by \code{store\_id} after per-task partial aggregation \\
+Serve & one query / Gold file & none for dashboards; final combine for BI scans \\\bottomrule
+\end{tabularx}
+\end{table}
+Each shuffle is a synchronization point where every task waits for the slowest; the design has two (dedup and aggregate).
+
+\subsection{Partition key, load balance and ordering}
+Dashboards are per store, so \code{store\_id} is the natural key. One store at 20$\times$ is 20 of 519 ``average-store'' units, or 3.9\% of all traffic. The hot partition holds that store plus its share of the others, so a batch is only as fast as that partition:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Partitions $P$ & 8 & 16 & 32 & 64 & 128 \\\midrule
+Hot / average partition & 1.27$\times$ & 1.58$\times$ & 2.19$\times$ & 3.43$\times$ & 5.89$\times$ \\
+Best speedup (ideal $P$) & 6.3 & 10.1 & 14.6 & 18.7 & 21.7 \\\bottomrule
+\end{tabular}\end{center}
+More partitions make the imbalance \emph{worse}. The fix is to key ingestion by \code{store\_id + register\_id}: 6,000 keys, and the hot store's busiest key is only 1.67 units. Per-store totals are then built in two steps (partial aggregate per task, then merge). Kafka orders events only within a partition, so this key keeps each register's events in order, which is all dedup and fraud need (card events are keyed by card). The partition count caps parallelism: with $P$ partitions at most $P$ tasks run at once, and extra cores idle.
+
+\subsection{Speedup prediction}
+The serial fraction $s$ is work that cannot run in parallel: driver planning and task scheduling, checkpoint and Delta-log commits, broadcasting the store table, and the final merge. I estimate $s \approx 0.05$ (Part 5 measures it with Karp--Flatt). Amdahl: $S(N) = 1/(s + (1-s)/N)$; Gustafson: $S(N) = N - s(N-1)$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrl@{}}\toprule
+$N$ cores & 4 & 8 & 16 & 32 & 64 & \\\midrule
+Amdahl, $s=0.05$ & 3.48 & 5.93 & 9.14 & 12.55 & 15.42 & ceiling $1/s = 20$ \\
+Gustafson, $s=0.05$ & 3.85 & 7.65 & 15.25 & 30.45 & 60.85 & \\
+Amdahl, $s=0.02$ / $0.10$ & 3.77 / 3.08 & 7.02 / 4.71 & 12.3 / 6.40 & 19.8 / 7.80 & 28.3 / 8.77 & sensitivity \\\bottomrule
+\end{tabular}\end{center}
+\textbf{Gustafson fits the holiday season}: the data grows 10$\times$ while the latency target stays fixed, so cores are added to process more data in the same time (weak scaling, E2). Amdahl fits fixed-size jobs such as the daily close or a 90-day backfill (strong scaling, E1).
+
+% =====================================================================
+\section{Architecture}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{architecture.pdf}
+\caption{End-to-end architecture. Arrows give throughput at the 10$\times$ burst and the latency budget of that hop; [P] marks a partitioning point. Red labels are the end-to-end totals for the two latency targets.}\label{fig:arch}
+\end{figure}
+
+\subsection{Ingestion: Kafka}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{@{}l r r r l Y@{}}\toprule
+Topic & Burst ev/s & MB/s & Partitions & Key & Why this key \\\midrule
+pos.sales & 1,000 & 3.9 & 24 & store\_id+register\_id & spreads the 20$\times$ store over 12 keys; per-register order \\
+card.auth & 1,000 & 1.0 & 24 & card\_token & fraud state is per card \\
+traffic.raw & 200 & 0.05 & 8 & store\_id+entrance\_id & resent readings land together \\
+workforce & 12 & 0.01 & 3 & store\_id+employee\_id & \\
+vendor.settled & 100 & 0.2 & 8 & order\_id & dedup key \\
+ref.cdc & few/min & -- & 1, compacted & entity id & keeps latest version of each row \\\bottomrule
+\end{tabularx}
+\end{table}
+\textbf{Partition count} $P = \max(P_\text{thru}, P_\text{cons}) \times \text{growth}$, with $P_\text{thru}$ = burst MB/s $\div$ 1 MB/s planned per partition (4 for pos.sales), $P_\text{cons}$ = 8 (one per core of the consumer job), and 3$\times$ growth only where 3$\times$ the traffic would exceed one partition; minimum 3 (one per broker). It is fixed up front because adding partitions later remaps keys and breaks per-key order. \textbf{Durability:} 3 brokers, RF = 3, \code{min.insync.replicas = 2}, \code{acks=all}, idempotent producers. \textbf{Retention} 7 days (624 GB of broker disk with replication) for replay; Bronze keeps 2 years.
+
+\subsection{Processing}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y Y l l@{}}\toprule
+Job & In $\rightarrow$ out & State & Trigger & Cluster \\\midrule
+J1 Bronze ingest & all topics $\rightarrow$ bronze\_* & none & 10 s & shared, 1--2 cores \\
+J2 Live aggregator & pos, traffic, workforce $\rightarrow$ serving DB, Gold (provisional) & dedup on event\_id in a 10-min watermark; 15-min windows; RocksDB + changelog; 8 state partitions & \textbf{1 s} & 2$\times$4 cores, $\rightarrow$4 workers \\
+J3 Fraud scorer & card.auth $\rightarrow$ fraud.alerts & per-card velocity, 10 min & per event & 2 nodes, \review{Flink} \\
+J4 Silver builder & bronze $\rightarrow$ silver\_*, quarantine\_* & none (MERGE on event\_id) & 1 min & shared \\
+J5 Reconciler & late Silver rows $\rightarrow$ Gold MERGE; daily close & none (change feed) & 5 min + nightly & job cluster \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Processing rate exceeds burst arrival (measured).} With J2's settings, 8 local cores processed \textbf{44,914 rows/s} at a 25,000 rows/s input, against 2,312 events/s arriving at burst: \textbf{19$\times$ headroom}. At the burst rate the p95 batch took 0.48 s, under the 1 s trigger. Laptop cores are not cloud vCPUs, which is why the headroom is kept large.
+
+\textbf{Why a 1 s trigger and 8 state partitions.} With E5's 5 s trigger, waiting for the next batch alone is 4.75 s at p95, so the dashboard budget would be 6.9 s and miss the target. At 1 s with default settings each batch took 0.92 s even when nearly empty, because every state partition commits a checkpoint every batch. Changelog checkpointing and 16$\rightarrow$8 state partitions cut it to 0.42 s:
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+J2 at 1 s trigger, 8 cores (\code{results/e5b\_trigger\_tuning.csv}) & Input rows/s & Processed rows/s & Batch median / p95 (s) \\\midrule
+16 state partitions, default checkpointing & 2,500 & 2,679 & 0.92 / 1.11 \\
+16 partitions, changelog checkpointing & 2,500 & 3,294 & 0.74 / 0.94 \\
+\textbf{8 partitions, changelog checkpointing} & 2,500 & 5,820 & \textbf{0.42 / 0.48} \\
+8 partitions, changelog, 10$\times$ burst rate & 25,000 & 44,914 & 0.55 / 0.62 \\\bottomrule
+\end{tabular}\end{center}
+The trade-off: state partitions are fixed when the query first starts and cap the stateful stage at 8 parallel tasks.
+
+\textbf{Why J3 is not Spark micro-batch.} Even a 1 s trigger can spend about 1 s waiting for the batch, the whole p99 budget. An event-at-a-time engine has no batch wait: 0.10 s processor$\rightarrow$Kafka + 0.05 s poll + 0.10 s scoring + 0.15 s alert delivery = \textbf{0.40 s}.
+
+\textbf{Scale-out and failure, per component.}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}\toprule
+Component & Scales out by & When it fails \\\midrule
+Kafka & more partitions/brokers (set with 3$\times$ growth up front) & a replica leader fails over; \code{acks=all} + ISR 2 loses nothing \\
+J1, J4 & more cores, up to the partition count & restart from checkpoint; idempotent Delta sink skips committed batches \\
+J2 & autoscale stateless stages; state fixed at 8 partitions & tasks re-run; state from RocksDB checkpoint (\S3.4) \\
+J3 & more instances, up to 24 card.auth partitions & state restored from its checkpoint/changelog; partitions reassigned \\
+J5 & job cluster sized per run & re-run is safe: windows are recomputed, not incremented \\
+Serving DB & read replicas; tiny table ($\le$ 28k rows/day) & replica promoted; J2 re-upserts open windows \\
+SQL warehouse & more clusters for concurrency & stateless; queries retried \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Storage: medallion tables on Delta Lake}
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y l l l@{}}\toprule
+Layer & Tables & Layout & Writer & Readers \\\midrule
+Bronze & bronze\_<topic>: raw payload \emph{string} + Kafka topic/partition/offset, ingest time & cluster by ingest\_date & J1 (append) & J4, replay, audit \\
+Silver & silver\_sales, silver\_line\_items, silver\_traffic, silver\_workforce, silver\_vendor\_sales; quarantine\_<table> & liquid (event\_date, store\_id) & J4 & J5, data science \\
+Gold & gold\_store\_15min (provisional/final/restated), gold\_store\_daily, gold\_staffing\_15min & liquid (store\_id, window\_start) & J5, J2 & dashboards, BI, finance \\\bottomrule
+\end{tabularx}
+\end{table}
+All money is \code{DECIMAL(10,2)}. Every layer is kept 2 years ($\approx$4.5 TB compressed), so Bronze can always be replayed.
+
+\subsection{Serving and reconciliation}
+\begin{itemize}
+\item \textbf{Fresh dashboards.} J2 upserts each store's open 15-minute windows ($\le$ 1,000 rows/batch) into a small table keyed by (store\_id, window\_start) in \review{Postgres (e.g.\ Databricks Lakebase)}; dashboards poll every second. Budget: 0.20 s register$\rightarrow$Kafka + 0.95 s batch wait + 0.48 s batch + \review{0.30 s upsert} + 0.95 s poll wait + \review{0.20 s query} = \textbf{3.1 s p95}. Summing p95s is conservative.
+\item \textbf{Fast 90-day queries.} gold\_store\_15min holds 500 stores $\times$ 56 windows $\times$ 90 days = \textbf{2.5 M rows} for 90 days; clustering on store\_id lets a one-store query skip most files.
+\item \textbf{Late vendor data to exact totals.} Every 5 min J5 reads the Silver change feed, finds the (store, window) keys touched by late rows (vendor rows, and POS rows past J2's watermark), recomputes those windows from Silver and MERGEs them into Gold. Worst case 10 s (J1) + 1 min (J4) + 5 min (J5 wait) + $\approx$1 min (run) $\approx$ \textbf{7 min} $\le$ 15 min. A daily close at D+1 02:00 (after the normal 2 h lateness) marks windows \emph{final} and checks them against the finance settlement file; a rare 24 h record makes a window \emph{restated}.
+\end{itemize}
+
+\subsection{Governance (Unity Catalog)}
+\textbf{Card data} is tokenized by the processor; if a full card number ever appears in a payload, J1 replaces it with a salted hash before Bronze is written. Silver keeps \code{card\_token} and \code{last4}, and a \textbf{column mask} shows \code{last4} only to the fraud group. \textbf{Who sees what:} a \textbf{row filter} on store\_id limits managers to their own stores (via a manager-to-store mapping table); finance and leadership see all stores; only data engineers read Bronze; fraud analysts get their own schema. \textbf{Lineage:} Unity Catalog records table and column lineage automatically; for record lineage every Silver row carries its Kafka topic, partition and offset.
+
+\subsection{Alternatives considered}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} Y Y Y Y@{}}\toprule
+Design & Latency & Correctness & Complexity & Cost \\\midrule
+\textbf{Chosen:} Kappa streaming + Delta MERGE reconciliation & 3.1 s dashboards, 0.4 s fraud & exact: MERGE dedup, recomputed windows, DECIMAL & medium: one codebase, 5 jobs & autoscaling, 2,040 node-h/month \\
+Lambda: nightly batch + speed layer & similar fast path & exact only after the nightly batch; late data waits up to 24 h ($>$15 min) & high: logic written twice, results drift & both layers run \\
+Pure streaming, 2 h watermark & fast, but windows final after 2 h & 24 h records lost; one bad watermark drops data & low & 12$\times$ state ($\approx$1 GB vs 86 MB) \\
+Warehouse micro-batch ELT (SQL every 1--5 min) & 1--5 min: misses 5 s and 1 s & exact & low & low \\\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Correctness under failure}
+
+\subsection{Late data}
+Windows use \textbf{event time} (the register's clock): a 14:59 sale belongs in the 14:45 window even if it arrives at 15:20. Processing time would put it in the wrong window. J2's watermark trades state memory against how soon a window is final ($1{,}000$ ev/s $\times$ 150 B per dedup key):
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Watermark & 2 min & \textbf{10 min} & 30 min & 120 min \\\midrule
+Dedup state at burst & 17 MB & \textbf{86 MB} & 258 MB & 1,030 MB \\\bottomrule
+\end{tabular}\end{center}
+Window state is negligible (500 stores $\times$ $\le$ 2 open windows $\approx$ 200 KB). \textbf{Records past the watermark are not lost}: only J2's provisional view drops them. J1 has no watermark, J4 MERGEs every record into Silver, and J5 recomputes its window in Gold within $\approx$7 min. Replay comes from Kafka (7 days) or Bronze (2 years); a backfill reruns J5 over a date range and is safe to repeat. \textbf{Cost:} 86 MB of state and one small MERGE every 5 min.
+
+\subsection{Duplicates and exactly-once}
+The unique key is \code{event\_id = store + register + register sequence number}, assigned \emph{at the register}; a Kafka offset cannot be the key because a resent event gets a new offset. Duplicates are removed in three places: idempotent producers (retries), J2's \code{dropDuplicatesWithinWatermark} (provisional, bounded state), and J4's insert-only MERGE on event\_id (exact, no time limit). In Part 5, 2.0\% duplicates went in and Silver held exactly 10,000,000 unique events. \textbf{End to end, exactly-once needs three pieces together:} (1) a \emph{replayable source}: each batch's Kafka offsets are written to the checkpoint's offset log \emph{before} processing; (2) \emph{deterministic processing} with state restored from that batch's checkpoint; (3) \emph{idempotent sinks}: the Delta sink records (query id, batch id) and skips a committed batch, and MERGE and the serving upsert are keyed. Any worker can fail anywhere: a batch is either replayed exactly or skipped. \textbf{Cost:} checkpoint I/O every batch (0.4--0.9 s measured, \S2.2), dedup state, and MERGE joins.
+
+\subsection{Schema change: a sensor field turns from integer to decimal or NULL}
+\textbf{Raw data is kept}: Bronze stores the payload as a string, so no reading is lost or misread. \textbf{Detection}: a schema registry with BACKWARD compatibility flags new producer schemas; J4 parses with an explicit schema and puts unknown fields in \code{\_rescued\_data}; an alert fires if quarantined or rescued rows exceed 0.5\% per hour or a new \code{firmware\_version} appears. \textbf{Handling}: Silver's \code{people\_count} is \code{DECIMAL(10,2)} from day one, so integer$\rightarrow$decimal is a widening change; \code{try\_cast} reads both; NULL is kept and flagged \code{is\_missing} (sensor offline); non-numeric values go to \code{quarantine\_traffic} with \code{reason\_code='BAD\_TYPE'}. Nothing is dropped silently: Silver + quarantine = Bronze.
+
+\subsection{Failure traces}
+\textbf{Executor crash during a J2 batch.} The driver re-runs the lost tasks elsewhere and recomputes lost shuffle output from lineage; the batch's offsets are already logged, so the same records are re-read; state reloads from the last RocksDB checkpoint; the sink commits only after all tasks succeed. Seconds, no loss or duplicates.
+
+\textbf{Driver restart.} The job restarts ($\approx$1--3 min) and reads the checkpoint. Batch $N$ is in the offset log but not the commit log, so it re-runs with exactly the same offsets; the Delta sink skips it if it was already committed. The backlog then drains in 16 s (\S4.1): under 5 min in total.
+
+\textbf{A store reconnects after 30 minutes offline.} The registers buffered $\approx$360 sales (3,600 at burst) with their event\_id and event\_time and upload them. Sales from the last 10 min update the dashboard normally; older ones are dropped only by J2 and reach Gold through J1/J4/J5 within $\approx$7 min. A retried upload is harmless (event\_id dedup). Meanwhile a per-store heartbeat marks the store \emph{offline}, so managers do not read missing sales as zero sales.
+
+% =====================================================================
+\section{Performance engineering}
+
+\subsection{Bursts}
+\textbf{Bottleneck:} J2's batch duration versus its 1 s trigger. \textbf{Techniques:} Kafka's 7-day retention buffers any spike; \code{maxOffsetsPerTrigger = 20{,}000} bounds each batch (25,000 rows took 0.55 s), so a backlog cannot create one huge batch; autoscaling adds workers when consumer lag $>$ 30 s or batch time $>$ 0.8$\times$ trigger for 3 batches (only stateless stages benefit: state is fixed at 8 partitions). \textbf{Drain time} $T = \text{backlog} / (\text{capacity} - \text{arrival})$, with arrival 2,312 ev/s:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Outage at burst & Backlog & Tuned 8 cores (44.9k/s) & Rate-limited 20k/s & 1 core (10k/s) \\\midrule
+1 min & 139 k & 3 s & 8 s & 18 s \\
+5 min & 693 k & \textbf{16 s} & 39 s & 90 s \\
+30 min & 4.2 M & 98 s & 235 s & 541 s \\\bottomrule
+\end{tabular}\end{center}
+\textbf{Measure:} \code{StreamingQueryProgress} (input vs processed rows/s, durationMs, state memory) and Kafka consumer lag.
+
+\subsection{Skew}
+In the Spark UI the 20$\times$ store's shuffle partition is one task whose duration and shuffle-read size are far above the median: one long bar in the event timeline. E4 measured both mitigations on a sort-merge join on store\_id (same rows and revenue in all three):
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Mode & Join tasks & Max / median task & Runtime \\\midrule
+Baseline (AQE off) & 64 & 2.68$\times$ & 5.34 s \\
+AQE skew join & 68 (hot partition split) & 2.07$\times$ & \textbf{4.21 s ($-$21\%)} \\
+Salting, 16 salts & 64 & \textbf{1.41$\times$} & 4.77 s ($-$11\%) \\\bottomrule
+\end{tabular}\end{center}
+Salting balances tasks best but copies the store table 16$\times$ and adds shuffle work; AQE needs no code change, but its default thresholds (256 MB, 5$\times$) had to be lowered to 4 MB and 2$\times$ for lab-sized data. In the real design skew matters little: the store join is a broadcast, aggregation is partial per task before the shuffle, and Kafka spreads the hot store over 12 keys.
+
+\subsection{Joins}
+\textbf{Broadcast} reference tables every task needs and that stay small: stores (500 rows, $\approx$30 KB), staffing plans, products ($\approx$\review{100k SKUs $\times$ 200 B $\approx$ 20 MB}); raise \code{autoBroadcastJoinThreshold} to 64 MB or hint it. Never broadcast unbounded tables; fact-to-fact joins (sales$\leftrightarrow$card) need a shuffle or a stream-stream join with watermarks on both sides. \textbf{AQE} re-plans at each stage boundary using real sizes: it switches sort-merge to broadcast when a side turns out small, merges tiny shuffle partitions (E3: with merging off, 2,000 partitions ran 3$\times$ slower than 32), and splits skewed ones (E4: 64$\rightarrow$68 tasks). \textbf{Measure:} \code{explain('formatted')} shows \code{AdaptiveSparkPlan isFinalPlan=true} and \code{BroadcastHashJoin}.
+
+\subsection{Layout}
+Gold is small ($\approx$28k rows/day): partitioning by date would make 730 tiny $\approx$1 MB partitions (the small-file problem), so Gold uses \textbf{liquid clustering on (store\_id, window\_start)}. Silver ($\approx$5 M sales and 40 M line items/day) clusters on (event\_date, store\_id); data skipping uses per-file min/max statistics, so a one-store 90-day query reads only files whose store\_id range covers that store. Streaming commits create small files: enable optimized writes and auto-compaction, run \code{OPTIMIZE} nightly and \code{VACUUM} (7 days). \textbf{Measure:} \code{DESCRIBE DETAIL} (numFiles, size) before/after, files pruned in the query profile, and the 90-day query time against 3 s.
+
+\subsection{Cost}
+Throughput fits in 1--2 cores (\S5, E5), so the cluster is sized for \textbf{latency} (1 s trigger), \textbf{fault tolerance} ($\ge$ 2 workers) and \textbf{drain time}. Peak: driver + 2 workers $\times$ 4 cores; burst: +2 workers.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Streaming compute plan & Node-h/month & At \review{\$\nodeprice/node-h} \\\midrule
+Always on, sized for burst (4 workers + driver, 24$\times$7) & 3,600 & \review{\money{3600*\nodeprice}} \\
+\textbf{Autoscaling}: 2 workers open, 1 overnight, +2 for the 3 h burst, + driver & \textbf{2,040 ($-$43\%)} & \review{\money{2040*\nodeprice}} \\
+Fixed either way: fraud scorer (2 nodes) + Kafka (3 brokers) & 3,600 & \review{\money{3600*\nodeprice}} \\\bottomrule
+\end{tabular}\end{center}
+
+% =====================================================================
+\section{Prototype and scaling experiments}
+
+\textbf{Hardware and settings.} Apple M4 laptop (4 performance + 6 efficiency cores, 16 GB RAM), data on an external USB SSD; macOS, Python 3.12, Java 21, Spark 4.0.1 in \code{local[N]} mode, a fresh process per run, driver memory 6 GB, AQE on unless stated. \textbf{Data:} \code{generate\_data.py} wrote 10,200,571 Bronze rows: 10,000,000 unique sales over 500 stores, 2.006\% duplicates, 1.004\% late (15 min--2 h), one store at 20.02$\times$ an average store. \textbf{Pipeline} (\code{pipeline.py}): Bronze $\rightarrow$ dedup on event\_id (shuffle) $\rightarrow$ broadcast join to stores $\rightarrow$ Silver + quarantine $\rightarrow$ Gold sales/revenue per store per 15 min (shuffle). The \code{--check} run confirmed no duplicates in Silver, no sale lost, and Gold revenue equal to Silver \emph{exactly}. Each E1/E2 point is a warm-up run plus the median of 3. The code README gives the commands to reproduce every number; raw per-run JSON with per-stage task times (Spark UI REST API) is in \code{results/raw/}.
+
+\subsection{E1 strong scaling and E2 weak scaling}
+\begin{figure}[htbp]\centering
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{e1_speedup.png}\caption{E1 speedup vs ideal and Part 1 predictions.}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{e1_karp_flatt.png}\caption{E1 Karp--Flatt serial fraction $e$.}\end{subfigure}
+\caption{Strong scaling on the fixed 10 M-sale dataset (64 shuffle partitions).}\label{fig:e1}
+\end{figure}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Cores $N$ & Runtime (s) & Speedup & Efficiency & Karp--Flatt $e$ & Amdahl pred.\ ($s$=0.05) & E2 weak efficiency \\\midrule
+1 & 49.5 & 1.00 & 1.00 & -- & 1.00 & 1.00 \\
+2 & 29.3 & 1.69 & 0.85 & 0.184 & 1.90 & 0.87 \\
+4 & 24.3 & 2.04 & 0.51 & 0.322 & 3.48 & 0.63 \\
+8 & 20.0 & 2.48 & 0.31 & 0.318 & 5.93 & 0.35 \\\bottomrule
+\end{tabular}\end{center}
+Karp--Flatt: $e = (1/S - 1/N)/(1 - 1/N)$. \textbf{Gap explained.} Measured speedup is far below the $s=0.05$ prediction and $e$ ($\approx$0.18--0.32) is much larger than 0.05 and \emph{rises} with $N$. A fixed serial part would keep $e$ constant, so the limit is growing overhead, not a serial fraction. The Spark UI shows why: cores stayed $\approx$95\% busy at every $N$, but each task got slower: the Bronze-scan task median was 1.7 s on 1 core and 5.8 s on 8. Tasks contend for the USB SSD, memory bandwidth, and above 4 cores the slower efficiency cores. The scan also has only 12 input tasks, so on 8 cores it runs in two waves (8, then 4 with 4 cores idle). \textbf{A second Spark UI result:} the first version scanned Bronze twice and shuffled $\approx$1 GB twice, because the Silver and quarantine writes reused one lazy DataFrame; persisting it cut the 8-core run from \textbf{32.3 s to 20.0 s} (speedup 1.8$\times$ $\rightarrow$ 2.5$\times$).
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.72\textwidth]{e2_weak_scaling.png}
+\caption{E2 weak scaling: 2.5 M rows per core (2.5 M to 20 M rows).}\label{fig:e2}
+\end{figure}
+E2 runtime grows from 15.0 s (1 core) to 43.0 s (8 cores) instead of staying flat; scaled speedup is 2.78 against Gustafson's 7.65. The same contention explains it: throughput per core falls from 167k to 58k rows/s. The holiday plan therefore leans on measured capacity with large headroom, not on Gustafson's ideal.
+
+\subsection{E3 shuffle partitions and E4 skew}
+\begin{figure}[htbp]\centering
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{e3_shuffle_partitions.png}\caption{E3: runtime and mean task time, 8 cores.}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\linewidth]{e4_skew.png}\caption{E4: max vs median join task time.}\end{subfigure}
+\caption{Partition count and skew (AQE partition merging off in E3).}\label{fig:e3e4}
+\end{figure}
+\textbf{E3:} 32 partitions ($4\times$ cores) is fastest at 18.3 s; 16 leaves cores idle between waves, and 2,000 takes 55.6 s ($3\times$ slower) with 8,092 tasks, about 5--13 ms of scheduling and shuffle-file overhead per extra task. The same per-partition overhead reappeared in streaming as per-batch state checkpoints (\S2.2). \textbf{E4:} see \S4.2; AQE gave the best runtime, salting the best balance.
+
+\subsection{E5 streaming throughput}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.5\textwidth]{e5_streaming.png}
+\caption{E5: processed vs input rate (rate source $\rightarrow$ 10-min watermark $\rightarrow$ dedup $\rightarrow$ broadcast join $\rightarrow$ 15-min windows, RocksDB state, 5 s trigger).}\label{fig:e5}
+\end{figure}
+The highest tested input rate that keeps up (processed $\ge$ 95\% of input, batch p95 $\le$ trigger) is \textbf{10,000 rows/s on 1 core} and \textbf{100,000 rows/s on 8 cores}; 8 cores fall behind at 200,000 (batch 10.8 s $>$ 5 s). The burst is 2,312 events/s (8,000 line items/s); with 2$\times$ headroom that needs \textbf{1--2 cores} by throughput alone. \textbf{Cores ShopFast needs at burst:} 8 (2 workers $\times$ 4), because latency (1 s trigger), fault tolerance and drain time, not throughput, set the size (\S4.5).
+
+\subsection{Bonus: a late vendor record corrects a Gold total}
+\code{late\_data\_demo.py} runs J4 and J5 on real Delta tables. Gold starts with 27,971 provisional windows. A batch arrives 2 h late with 252 rows: 200 new orders, one \$149.99 order for store 42 at 12:05 sent twice, and 50 orders Silver already has. J4's insert-only MERGE adds exactly the 201 new orders; J5 reads the change feed, recomputes only the 200 touched windows and MERGEs them into Gold.
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}\toprule
+Store 42, 12:00--12:15 & Sales & Revenue & Status \\\midrule
+Gold v0, before the late batch & 7 & \$543.30 & provisional \\
+Gold v1, after J5 & 8 & \$693.29 (+\$149.99 exactly) & provisional \\
+Gold v3, after the daily close & 8 & \$693.29 & final \\\bottomrule
+\end{tabular}\end{center}
+Gold's total rose by exactly the new orders' \$30,595.73 and equals a full recompute from Silver. Re-running J5 from its old checkpoint and re-sending the whole batch both leave Gold unchanged. After the daily close, a record 24 h late restates exactly one window; time travel still shows the original \$543.30. All 14 checks pass.
+
+% =====================================================================
+\section*{Assumptions}
+\begin{itemize}
+\item 4 KB per sale event with its 8 line items inside (if 4 KB per line item, POS is 31 MB/s at burst: still small); every sale is a card swipe (worst case); card event 1 KB; sensor 256 B; workforce 50 employees/store, 4 events/day, 512 B; vendor = 10\% of POS volume, 2 KB.
+\item Stores open 14 h/day, storage at peak rate all day (upper bound); 30 burst days/year; 5$\times$ compression.
+\item 1 MB/s planned per Kafka partition; 3$\times$ growth headroom; 150 B per dedup state key; \review{100k products at 200 B}.
+\item Unmeasured hop latencies: Kafka produce, \review{serving upsert, poll, query}, fraud scoring.
+\item Laptop measurements stand in for cloud vCPUs, covered by $\ge$ 19$\times$ headroom; E5 uses Spark's rate source in place of Kafka; local tables are Parquet (Delta in the bonus demo and on Databricks).
+\end{itemize}
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{amdahl} G.~M. Amdahl, ``Validity of the single processor approach to achieving large scale computing capabilities,'' \emph{AFIPS Spring Joint Computer Conf.}, 1967.
+\bibitem{gustafson} J.~L. Gustafson, ``Reevaluating Amdahl's law,'' \emph{Commun. ACM} 31(5), 1988.
+\bibitem{karpflatt} A.~H. Karp and H.~P. Flatt, ``Measuring parallel processor performance,'' \emph{Commun. ACM} 33(5), 1990.
+\bibitem{delta} M.~Armbrust et al., ``Delta Lake: High-performance ACID table storage over cloud object stores,'' \emph{PVLDB} 13(12), 2020.
+\bibitem{spark} Apache Spark 4.0 documentation: Structured Streaming Programming Guide; Performance Tuning (AQE). \url{https://spark.apache.org/docs/4.0.1/}
+\bibitem{kafka} Apache Kafka documentation: replication and idempotent producers. \url{https://kafka.apache.org/documentation/}
+\bibitem{dbx} Databricks documentation: Unity Catalog row filters and column masks; liquid clustering; Delta change data feed. \url{https://docs.databricks.com/}
+\bibitem{kappa} J.~Kreps, ``Questioning the Lambda Architecture,'' O'Reilly Radar, 2014.
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\section{Disclosure of AI-assistant use}
+\review{Edit this to describe exactly how you used the assistant.} I used Claude (Anthropic), an AI assistant, through Claude Code. It explained the assignment; wrote the sizing scripts (\code{part1\_sizing.py}, \code{design\_numbers.py}), the data generator, pipeline, experiment, plotting and bonus-demo code; ran the experiments on my laptop; drew the architecture diagram; and drafted the text of this report. I reviewed the code and results, checked every number against the scripts' output, made the design decisions marked in the draft, and rewrote the text in my own words. I can explain and defend every choice.
+
+
+\end{document}
